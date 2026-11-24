@@ -730,8 +730,11 @@ class AuthProvider with ChangeNotifier {
         onboarding['currentStep']?.toString();
     if (step == null || step.isEmpty) return false;
 
-    decideFirstScreen(context: context, step: step, showResumeMessage: true);
-    return true;
+    return decideFirstScreen(
+      context: context,
+      step: step,
+      showResumeMessage: true,
+    );
   }
 
   Future<void> _persistOnboardingSessionFromLogin(
@@ -2367,7 +2370,9 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void decideFirstScreen({
+  /// Opens the screen for an onboarding [step]. Returns false, without
+  /// navigating, when the step is not one this app knows.
+  bool decideFirstScreen({
     required BuildContext context,
     required String step,
     bool showResumeMessage = true,
@@ -2393,11 +2398,17 @@ class AuthProvider with ChangeNotifier {
         extra: step,
       );
     } else if (step == AppConstants.completed) {
-      if (LocalStorageService.instance.getAuthToken!.isEmpty) {
+      // Onboarding can be complete without a saved token (for example when
+      // the email was never confirmed, so login failed): send them to login.
+      final token = LocalStorageService.instance.getAuthToken;
+      if (token == null || token.isEmpty) {
         context.goNamed(AppRoutes.loginScreen.name);
       } else {
         context.goNamed(AppRoutes.homeScreen.name);
       }
+    } else {
+      Logger.info("Unknown onboarding step: $step");
+      return false;
     }
 
     if (showResumeMessage && step != AppConstants.completed) {
@@ -2407,5 +2418,6 @@ class AuthProvider with ChangeNotifier {
         message: "Please complete your onboarding to access your account.",
       );
     }
+    return true;
   }
 }
