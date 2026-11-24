@@ -1,3 +1,4 @@
+import 'package:redstreakapp/core/constants/app_constants.dart';
 import 'package:redstreakapp/core/utils/app_imports.dart';
 import 'package:redstreakapp/core/widgets/app_network_image.dart';
 import 'package:redstreakapp/providers/home/story_provider.dart';
@@ -44,7 +45,9 @@ class CreatedIdeasList extends StatelessWidget {
                       color: AppColors.black,
                     ),
                   ),
-                  bottomRight: StoryCircleButton(
+                  bottomRight: !AppConstants.userStoryCreationEnabled
+                      ? null
+                      : StoryCircleButton(
                     onTap: () {
                       showMoreOptionsBottomSheet(
                         context,

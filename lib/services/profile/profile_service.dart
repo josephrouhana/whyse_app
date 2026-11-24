@@ -41,6 +41,11 @@ class ProfileService {
     return await apiHelper.get(EndPoints.profile);
   }
 
+  /// Permanently deletes the signed-in user's account (DELETE /mobile/profile/me).
+  Future<Either<ApiException, Map<String, dynamic>>> deleteAccount() async {
+    return await apiHelper.delete(EndPoints.profile);
+  }
+
   Future<Either<ApiException, Map<String, dynamic>>> updateProfile(
     Map<String, dynamic> body,
   ) async {

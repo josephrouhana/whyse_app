@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:redstreakapp/core/session/app_session_reset.dart';
 import 'package:redstreakapp/core/utils/shared_pref.dart';
 import 'package:redstreakapp/core/utils/field_validator.dart';
@@ -54,6 +57,17 @@ class AuthProvider with ChangeNotifier {
 
   GoogleSignInAccount? _lastGoogleSignInAccount;
   String? _pendingGoogleIdToken;
+
+  /// Which provider the pending social sign-in came from: "google" or "apple".
+  /// The Google-named state and callbacks below are shared by both.
+  String _socialProvider = "google";
+
+  /// Apple only: the raw nonce for the current identity token. Apple got its
+  /// SHA-256 hash; the backend checks the token against this raw value.
+  String? _appleRawNonce;
+
+  /// Apple only: the name Apple shares on the very first sign-in, never again.
+  String _appleFirstName = "", _appleLastName = "";
   VoidCallback? _onGoogleAccountFound;
   Future<void> Function()? _onGoogleNoAccountFound;
   Function(String)? _onGoogleLoginFailed;
@@ -174,7 +188,9 @@ class AuthProvider with ChangeNotifier {
     );
   }
 
-  Future<void> beginGoogleSocialLogin({
+  /// Google or Apple sign-in, after the token was fetched with
+  /// [getGoogleIDTokenForLogin] or [getAppleIDTokenForLogin].
+  Future<void> beginSocialLogin({
     required BuildContext context,
     required String idToken,
     required VoidCallback onAccountFound,
@@ -187,7 +203,9 @@ class AuthProvider with ChangeNotifier {
     _onGoogleLoginFailed = onFailed;
 
     if (!hasGoogleBirthDate && selectedDate == null) {
-      final hasBirthday = await tryFetchGoogleBirthdayFromSignedInAccount();
+      // Only Google can share a birthday; Apple always asks on the age screen.
+      final hasBirthday = _socialProvider == "google" &&
+          await tryFetchGoogleBirthdayFromSignedInAccount();
       if (!hasBirthday) {
         setPendingGoogleLogin(true);
         setOpenDatePickerOnAgeScreen(true);
@@ -252,7 +270,7 @@ class AuthProvider with ChangeNotifier {
     final idToken = _pendingGoogleIdToken;
     if (idToken == null) {
       _onGoogleLoginFailed?.call(
-        "Google sign-in session expired. Please try again.",
+        "Sign-in session expired. Please try again.",
       );
       return;
     }
@@ -313,12 +331,16 @@ class AuthProvider with ChangeNotifier {
     }
 
     try {
+      final isApple = _socialProvider == "apple";
       final payload = {
-        "provider": "google",
+        "provider": _socialProvider,
         "idToken": idToken,
         "dateOfBirth": dateOfBirth,
         if (onboardingId != null && onboardingId.isNotEmpty)
           "onboardingId": onboardingId,
+        if (isApple && _appleRawNonce != null) "nonce": _appleRawNonce!,
+        if (isApple && _appleFirstName.isNotEmpty) "firstName": _appleFirstName,
+        if (isApple && _appleLastName.isNotEmpty) "lastName": _appleLastName,
       };
 
       final response = await AuthApiServices().googleSignUp(data: payload);
@@ -335,7 +357,7 @@ class AuthProvider with ChangeNotifier {
           }
 
           final data = Map<String, dynamic>.from(responseData);
-          Logger.info("Google Login Response Data: $data");
+          Logger.info("Social login ($_socialProvider) response data: $data");
           await _persistSocialLoginSession(
             data,
             idToken: idToken,
@@ -349,7 +371,7 @@ class AuthProvider with ChangeNotifier {
         },
       );
     } catch (e) {
-      _onGoogleLoginFailed?.call("Failed google login, please try again");
+      _onGoogleLoginFailed?.call("Sign-in failed, please try again");
       return _GoogleSocialLoginOutcome.failed;
     } finally {
       if (controlLoading) {
@@ -383,6 +405,10 @@ class AuthProvider with ChangeNotifier {
     final session = data["session"];
     if (session is! Map) {
       await LocalStorageService.instance.saveGoogleIdToken(idToken: idToken);
+      await LocalStorageService.instance.saveSocialLogin(
+        provider: _socialProvider,
+        appleNonce: _socialProvider == "apple" ? _appleRawNonce : null,
+      );
       await LocalStorageService.instance.saveDateOfBirth(dateOfBirth);
       return;
     }
@@ -401,6 +427,7 @@ class AuthProvider with ChangeNotifier {
     }
 
     await LocalStorageService.instance.removeGoogleIdToken();
+    await LocalStorageService.instance.removeSocialLogin();
     await LocalStorageService.instance.removeDateOfBirth();
   }
 
@@ -1595,9 +1622,11 @@ class AuthProvider with ChangeNotifier {
   }) async {
     final idToken = LocalStorageService.instance.getGoogleIdToken;
     if (idToken.isEmpty) {
-      onFailed("Google sign-in session expired. Please login again.");
+      onFailed("Sign-in session expired. Please login again.");
       return;
     }
+    _socialProvider = LocalStorageService.instance.getSocialProvider;
+    _appleRawNonce = LocalStorageService.instance.getAppleNonce;
 
     final storedDob = LocalStorageService.instance.getSavedDateOfBirth;
     final dateOfBirth = storedDob.isNotEmpty ? storedDob : calculateDateToSend();
@@ -1618,7 +1647,7 @@ class AuthProvider with ChangeNotifier {
       return;
     }
 
-    onFailed("Could not complete Google login. Please try again.");
+    onFailed("Could not complete sign-in. Please try again.");
   }
 
   bool _isGoogleSignInInitialized = false;
@@ -1656,6 +1685,10 @@ class AuthProvider with ChangeNotifier {
   }
 
   void _populateFieldsFromGoogleAccount(GoogleSignInAccount account) {
+    _socialProvider = "google";
+    _appleRawNonce = null;
+    _appleFirstName = "";
+    _appleLastName = "";
     final displayName = account.displayName?.trim() ?? "";
     if (displayName.isNotEmpty) {
       final parts = displayName.split(RegExp(r'\s+'));
@@ -1684,6 +1717,99 @@ class AuthProvider with ChangeNotifier {
       Logger.error(
         "Google authorization error: ${e.code.name} ${e.description ?? ''}",
       );
+      return null;
+    }
+  }
+
+  //todo apple login functions
+  bool _appleSignInInProgress = false;
+
+  bool get isAppleSignInInProgress => _appleSignInInProgress;
+
+  /// Sign in with Apple's own sheet (iOS only). Returns the identity token, or
+  /// null when the person cancels or Apple fails. Fills the same fields as
+  /// Google so [beginSocialLogin] and account creation work unchanged.
+  Future<String?> getAppleIDTokenForLogin() async {
+    if (_appleSignInInProgress ||
+        _googleSignInInProgress ||
+        isSocialLoginLoading) {
+      return null;
+    }
+
+    _appleSignInInProgress = true;
+    notifyListeners();
+    try {
+      final rawNonce = _makeNonce();
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
+      );
+
+      final idToken = credential.identityToken;
+      if (idToken == null || idToken.isEmpty) {
+        Logger.error("Apple Sign-In returned no identity token");
+        return null;
+      }
+
+      // Apple puts the email in the token every time, but in
+      // credential.email only on the first sign-in.
+      final email = (credential.email ?? _emailFromIdToken(idToken) ?? "")
+          .trim();
+
+      _socialProvider = "apple";
+      _appleRawNonce = rawNonce;
+      _appleFirstName = credential.givenName?.trim() ?? "";
+      _appleLastName = credential.familyName?.trim() ?? "";
+      googleBirthDate = "";
+
+      // Account creation needs a name. Apple shares it only the first time,
+      // so fall back to the email when it's missing (editable later).
+      firstNameCtr.text = _appleFirstName.isNotEmpty
+          ? _appleFirstName
+          : email.split("@").first;
+      lastNameCtr.text = _appleLastName.isNotEmpty ? _appleLastName : "User";
+      createAccEmailCtr.text = email;
+      googleLoginEmail = email;
+
+      return idToken;
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code != AuthorizationErrorCode.canceled) {
+        Logger.error("Apple Sign-In error: ${e.code.name} ${e.message}");
+      }
+      return null;
+    } catch (e) {
+      Logger.error("Apple Sign-In catch error : ${e.toString()}");
+      return null;
+    } finally {
+      _appleSignInInProgress = false;
+      notifyListeners();
+    }
+  }
+
+  /// A random value used once per Apple sign-in.
+  String _makeNonce() {
+    final random = Random.secure();
+    return List.generate(
+      32,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, "0"),
+    ).join();
+  }
+
+  /// The "email" claim from an Apple identity token, without verifying it
+  /// (the backend verifies the token).
+  String? _emailFromIdToken(String idToken) {
+    try {
+      final parts = idToken.split(".");
+      if (parts.length != 3) return null;
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      final email = payload is Map ? payload["email"] : null;
+      return email is String ? email : null;
+    } catch (_) {
       return null;
     }
   }

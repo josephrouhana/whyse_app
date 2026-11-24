@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:redstreakapp/core/constants/app_color.dart';
+import 'package:redstreakapp/core/constants/app_constants.dart';
 import 'package:redstreakapp/core/constants/text_style.dart';
 import 'package:redstreakapp/core/widgets/app_button.dart';
 import 'package:redstreakapp/core/widgets/app_network_image.dart';
@@ -58,7 +59,8 @@ class _HomeStoryTopicsState extends State<HomeStoryTopics> {
                 ),
               ],
             ),
-            _generateSeriesButton(context),
+            if (AppConstants.userStoryCreationEnabled)
+              _generateSeriesButton(context),
             12.h.verticalSpace,
             if (list.isNotEmpty)
               LayoutBuilder(
@@ -189,8 +191,10 @@ class _HomeStoryTopicsState extends State<HomeStoryTopics> {
             style: AppTextStyles.textStyle14Regular,
           ),
         ),
-        24.w.verticalSpace,
-        _generateSeriesButton(context),
+        if (AppConstants.userStoryCreationEnabled) ...[
+          24.w.verticalSpace,
+          _generateSeriesButton(context),
+        ],
       ],
     );
   }

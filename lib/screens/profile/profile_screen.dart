@@ -60,7 +60,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     GroupBlock(),
                     _overviewBlock(),
                     _interestsBlock(),
-                    _subscriptionBlock(),
+                    // Hidden until paid plans are sold through in-app
+                    // purchases (it advertised "Upgrade" with no purchase).
+                    // _subscriptionBlock(),
                     // _yourBooksBlock(context),
                     // _yourEBooksBlock(context),
                     // _mySeriesListBlock(),
@@ -763,6 +765,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _subscriptionBlock() {
     return Container(
       width: double.infinity,

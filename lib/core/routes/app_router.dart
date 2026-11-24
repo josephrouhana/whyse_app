@@ -165,9 +165,22 @@ class AppRouter {
     GoRoute(
       path: AppRoutes.loginScreen.path,
       name: AppRoutes.loginScreen.name,
-      builder: (context, state) {
-        return LoginScreen();
-      },
+      // Fade in over the splash: both share the aurora sky, and the Whyse
+      // mark (a Hero) glides from the splash centre up into the login sky.
+      pageBuilder: (context, state) => CustomTransitionPage<void>(
+        key: state.pageKey,
+        transitionDuration: const Duration(milliseconds: 700),
+        reverseTransitionDuration: const Duration(milliseconds: 300),
+        child: const LoginScreen(),
+        transitionsBuilder: (context, animation, secondary, child) =>
+            FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOut,
+              ),
+              child: child,
+            ),
+      ),
     ),
     GoRoute(
       path: AppRoutes.signUpScreen.path,
@@ -440,6 +453,7 @@ class AppRouter {
     GoRoute(
       path: AppRoutes.storyGoalsScreen.path,
       name: AppRoutes.storyGoalsScreen.name,
+      redirect: _storyCreationRedirect,
       builder: (context, state) {
         final extra = state.extra;
         final openedFromCreatedIdeas =
@@ -450,6 +464,7 @@ class AppRouter {
     GoRoute(
       path: AppRoutes.storyInterestScreen.path,
       name: AppRoutes.storyInterestScreen.name,
+      redirect: _storyCreationRedirect,
       builder: (context, state) {
         return StoryInterestsScreen();
       },
@@ -457,6 +472,7 @@ class AppRouter {
     GoRoute(
       path: AppRoutes.customTopicScreen.path,
       name: AppRoutes.customTopicScreen.name,
+      redirect: _storyCreationRedirect,
       builder: (context, state) {
         return CustomStoryTopicScreen();
       },
@@ -464,6 +480,7 @@ class AppRouter {
     GoRoute(
       path: AppRoutes.storyTopicsScreen.path,
       name: AppRoutes.storyTopicsScreen.name,
+      redirect: _storyCreationRedirect,
       builder: (context, state) {
         return StoryTopicsScreen();
       },
@@ -471,6 +488,7 @@ class AppRouter {
     GoRoute(
       path: AppRoutes.storyReadingGoalScreen.path,
       name: AppRoutes.storyReadingGoalScreen.name,
+      redirect: _storyCreationRedirect,
       builder: (context, state) {
         return StoryReadingGoalScreen();
       },
@@ -867,3 +885,8 @@ class AppRouter {
     ),
   ];
 }
+
+/// Sends users back to Home while user story creation is turned off
+/// (see [AppConstants.userStoryCreationEnabled]).
+String? _storyCreationRedirect(BuildContext context, GoRouterState state) =>
+    AppConstants.userStoryCreationEnabled ? null : AppRoutes.homeScreen.path;

@@ -10,6 +10,8 @@ class LocalStorageService {
       _createAccMailKey = "create_acc_mail",
       _createAccPassKey = "create_acc_pass",
       _googleIdTokenKey = "google_id_token",
+      _socialProviderKey = "social_provider",
+      _appleNonceKey = "apple_nonce",
       _dateOfBirthKey = "saved_date_of_birth",
       _loggedInUsersId = "logged_in_user_is";
 
@@ -26,6 +28,11 @@ class LocalStorageService {
   bool get getConsentRequestStatus =>
       prefs.getBool(_consentReqStatusKey) ?? false;
   String get getGoogleIdToken => prefs.getString(_googleIdTokenKey) ?? "";
+
+  /// Provider of the stored social token ("google" or "apple").
+  String get getSocialProvider =>
+      prefs.getString(_socialProviderKey) ?? "google";
+  String? get getAppleNonce => prefs.getString(_appleNonceKey);
   String get getSavedDateOfBirth => prefs.getString(_dateOfBirthKey) ?? "";
   String get getRegisteredUserMail => prefs.getString(_createAccMailKey) ?? "";
   String get getRegisteredUserPassword =>
@@ -43,6 +50,11 @@ class LocalStorageService {
 
   Future<void> removeGoogleIdToken() async {
     await prefs.remove(_googleIdTokenKey);
+  }
+
+  Future<void> removeSocialLogin() async {
+    await prefs.remove(_socialProviderKey);
+    await prefs.remove(_appleNonceKey);
   }
 
   Future<void> removeDateOfBirth() async {
@@ -72,6 +84,19 @@ class LocalStorageService {
 
   Future<void> saveGoogleIdToken({required String idToken}) async {
     await prefs.setString(_googleIdTokenKey, idToken);
+  }
+
+  /// Saved next to the social ID token, which an Apple token can't be used without.
+  Future<void> saveSocialLogin({
+    required String provider,
+    String? appleNonce,
+  }) async {
+    await prefs.setString(_socialProviderKey, provider);
+    if (appleNonce != null) {
+      await prefs.setString(_appleNonceKey, appleNonce);
+    } else {
+      await prefs.remove(_appleNonceKey);
+    }
   }
 
   Future<void> saveDateOfBirth(String dateOfBirth) async {

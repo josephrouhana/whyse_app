@@ -48,9 +48,12 @@ dependencies:
   dartz: ^0.10.1
   pinput: ^6.0.1
   google_sign_in: ^7.2.0
+  sign_in_with_apple: ^8.2.0
+  crypto: ^3.0.6
   cached_network_image: ^3.4.1
   app_links: ^7.0.0
   share_plus: ^13.1.0
+  url_launcher: ^6.3.1
   flutter_dotenv: ^6.0.1
   flutter_animate: ^4.5.2
   google_fonts: ^8.1.0
@@ -80,12 +83,12 @@ flutter_launcher_icons:
   ios: true
   image_path: assets/launcher/app_icon.png
   min_sdk_android: 21
-  adaptive_icon_background: "#17C2C7"
-  # Foreground is inset so the wordmark stays inside Android's circular mask.
+  adaptive_icon_background: assets/launcher/app_icon_background.png
+  # Foreground: the aurora "y" sized to stay inside Android's 66% safe zone.
   adaptive_icon_foreground: assets/launcher/app_icon_foreground.png
   adaptive_icon_foreground_inset: 0
   remove_alpha_ios: true
-  background_color_ios: "#17C2C7"
+  background_color_ios: "#0E2233"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -109,6 +112,10 @@ flutter:
   # Android only. iOS uses the system SF Pro face, and
   # ios/scripts/strip_apple_fonts.sh removes these files from the iOS app.
   fonts:
+    # Wordmark font (SIL Open Font License, see assets/fonts/BricolageGrotesque-OFL.txt)
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque-Variable.ttf
     - family: SFProDisplay
       fonts:
         - asset: assets/fonts/SFPRODISPLAYBLACKITALIC.OTF

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:redstreakapp/core/constants/app_assets.dart';
 import 'package:redstreakapp/core/constants/app_color.dart';
 import 'package:redstreakapp/core/constants/text_style.dart';
 import 'package:redstreakapp/core/routes/user_routes.dart';
 import 'package:redstreakapp/core/widgets/app_textfiled.dart';
+import 'package:redstreakapp/screens/auth/widgets/whyse_brand_mark.dart';
 
 /// Visual tokens taken from the Whyse auth mockups.
 class AuthChrome {
@@ -23,13 +23,13 @@ class AuthChrome {
   static Color get divider => AppColors.divider;
   static Color get field => AppColors.surface;
 
+  /// The Whyse wordmark (Bricolage Grotesque). [width] is the old SVG
+  /// width; the font size is derived from it so layouts keep their size.
   static Widget logo({required double width}) {
-    return SvgPicture.asset(
-      AppAssets.whyseWordmark,
-      width: width,
-      fit: BoxFit.contain,
-      colorMapper: _WhyseWordmarkColors(dark: AppColors.isDark),
-    );
+    final size = width * 0.32;
+    return AppColors.isDark
+        ? WhyseWordmark(fontSize: size)
+        : WhyseWordmark.onLight(fontSize: size);
   }
 
   static Widget backButton(BuildContext context) {
@@ -216,36 +216,4 @@ class AuthChrome {
       ),
     );
   }
-}
-
-/// Splash wordmark is navy with a white “y”, drawn for the cyan splash.
-/// On auth screens the “y” uses the brand accent, and in dark mode the navy
-/// letters switch to the light text color so the mark stays readable.
-class _WhyseWordmarkColors extends ColorMapper {
-  const _WhyseWordmarkColors({required this.dark});
-
-  final bool dark;
-
-  static const _accent = Color(0xFF167C80);
-  static const _onDark = Color(0xFFF2F6F6);
-
-  @override
-  Color substitute(
-    String? id,
-    String elementName,
-    String attributeName,
-    Color color,
-  ) {
-    final value = color.toARGB32();
-    if (value == 0xFFFFFFFF) return _accent;
-    if (dark && value == 0xFF000E41) return _onDark;
-    return color;
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is _WhyseWordmarkColors && other.dark == dark;
-
-  @override
-  int get hashCode => dark.hashCode;
 }

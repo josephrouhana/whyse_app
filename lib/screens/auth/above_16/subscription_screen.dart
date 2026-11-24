@@ -69,7 +69,7 @@ class _SubScriptionScreenState extends State<SubScriptionScreen> {
                       ),
                       const SizedBox(height: 18),
                       AppText(
-                        text: 'Choose your Plan',
+                        text: 'Your Plan',
                         style: AppTextStyles.bold(
                           fontSize: 30,
                           color: Colors.white,
@@ -78,7 +78,7 @@ class _SubScriptionScreenState extends State<SubScriptionScreen> {
                       const SizedBox(height: 6),
                       AppText(
                         text:
-                            'Pick a plan that fits your reading goals\nand start learning your way.',
+                            'Whyse is free to use.\nStart learning your way.',
                         style: AppTextStyles.regular(
                           fontSize: 15,
                           color: Colors.white,
@@ -90,37 +90,19 @@ class _SubScriptionScreenState extends State<SubScriptionScreen> {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+                    // Paid plans (Premium, Family) are hidden until they are
+                    // sold through Apple/Google in-app purchases: the stores
+                    // reject apps that show prices without real purchases.
                     children: [
                       PlanCard(
-                        title: "Free Plan (with ads)",
-                        price: "\$0/mo",
-                        features: ["Ad Supported", "Limited AI learning"],
+                        title: "Free Plan",
+                        price: "Free",
+                        features: [
+                          "Series and readings on your interests",
+                          "Quizzes, goals and streaks",
+                        ],
                         isSelected: selectedPlan == "Free",
                         onTap: () => setState(() => selectedPlan = "Free"),
-                      ),
-                      const SizedBox(height: 12),
-                      PlanCard(
-                        title: "Premium Plan (no ads)",
-                        price: "\$12.99/mo",
-                        features: [
-                          "Ad Free",
-                          "Full AI",
-                          "Progress Reports",
-                        ],
-                        isSelected: selectedPlan == "Premium",
-                        onTap: () => setState(() => selectedPlan = "Premium"),
-                      ),
-                      const SizedBox(height: 12),
-                      PlanCard(
-                        title: "Family Plan",
-                        price: "\$24.99/mo",
-                        features: [
-                          "Everything in the Premium Plan",
-                          "Upto 5 Profiles",
-                          "One Subscription",
-                        ],
-                        isSelected: selectedPlan == "Family",
-                        onTap: () => setState(() => selectedPlan = "Family"),
                       ),
                     ],
                   ),
@@ -173,7 +155,7 @@ class _SubScriptionScreenState extends State<SubScriptionScreen> {
                         borderRadius: BorderRadius.circular(28),
                       ),
                       child: AppText(
-                        text: 'Subscribe',
+                        text: 'Continue',
                         style: AppTextStyles.semibold(
                           fontSize: 17,
                           color: Colors.white,

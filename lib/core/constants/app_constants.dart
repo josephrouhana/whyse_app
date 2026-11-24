@@ -3,6 +3,11 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 class AppConstants {
   AppConstants._();
 
+  /// Lets end users generate their own series ("Generate Series" flow and
+  /// "Regenerate Topic"). Off for now: stories are created centrally in the
+  /// admin panel. Planned to come back later through the AI chat.
+  static const bool userStoryCreationEnabled = false;
+
   static String get serverClientId => dotenv.env['SERVER_CLIENT_ID']!;
   // ??"1072520967140-7566tlns04ge757cqiailkl8j405a9am.apps.googleusercontent.com";
   static String get clientIdIos => dotenv.env['CLIENT_ID_IOS']!;
