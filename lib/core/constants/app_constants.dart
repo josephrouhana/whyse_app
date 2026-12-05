@@ -9,18 +9,10 @@ class AppConstants {
   static const bool userStoryCreationEnabled = false;
 
   static String get serverClientId => dotenv.env['SERVER_CLIENT_ID']!;
-  // ??"1072520967140-7566tlns04ge757cqiailkl8j405a9am.apps.googleusercontent.com";
   static String get clientIdIos => dotenv.env['CLIENT_ID_IOS']!;
   static String get imageBaseUrl =>
       dotenv.env['IMAGE_BASE_URL'] ??
       'https://whyse-media.s3.eu-north-1.amazonaws.com';
-  // ??
-  // "1072520967140-6hu941fhtps4i2sjkl1gf31l395j2ia2.apps.googleusercontent.com";
-  //*===============================
-  // static const String serverClientId =
-  //     "1072520967140-7566tlns04ge757cqiailkl8j405a9am.apps.googleusercontent.com";
-  // static const String clientIdIos =
-  //     "1072520967140-6hu941fhtps4i2sjkl1gf31l395j2ia2.apps.googleusercontent.com";
   static const String domain = "whyse.com",
       parentConsentPath = "/verify-parent-consent",
       forgotPasswordPath = "/verify-reset-password",

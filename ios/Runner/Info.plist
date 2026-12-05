@@ -31,7 +31,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.1072520967140-6hu941fhtps4i2sjkl1gf31l395j2ia2</string>
+				<string>com.googleusercontent.apps.531555988624-f3v56g8a1fgak514fi9lj4t6r6vnottm</string>
 			</array>
 		</dict>
 	</array>
@@ -40,7 +40,7 @@
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
 	<key>GIDClientID</key>
-	<string>1072520967140-6hu941fhtps4i2sjkl1gf31l395j2ia2.apps.googleusercontent.com</string>
+	<string>531555988624-f3v56g8a1fgak514fi9lj4t6r6vnottm.apps.googleusercontent.com</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>google</string>
