@@ -154,12 +154,7 @@ class DeepLinkHandler {
 
           provider.verifyConsentRequest(
             onSuccess: () {
-              AppRouter.goRouter.goNamed(
-                (provider.isUnder16FromGoogle)
-                    ? AppRoutes.profileInfoScreen.name
-                    : AppRoutes.createAccountScreen.name,
-                extra: AppConstants.trueSt,
-              );
+              provider.goToStepAfterConsent();
               LocalStorageService.instance.saveParentConsentStatus(
                 status: true,
               );

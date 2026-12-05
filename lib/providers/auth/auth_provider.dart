@@ -2322,13 +2322,40 @@ class AuthProvider with ChangeNotifier {
         onFailed.call(l);
       },
       (r) {
-        onSuccess.call();
+        final data = r['data'];
+        final nextStep = data is Map ? data['nextStep']?.toString() : null;
+        consentNextStep =
+            (nextStep != null && nextStep.isNotEmpty) ? nextStep : null;
         isConsentRequestApproved = true;
+        onSuccess.call();
         notifyListeners();
       },
     );
     isVerifyConsentRequestLoading = false;
     notifyListeners();
+  }
+
+  /// Step the backend returned after parent approval: PROFILE_INFO for
+  /// Google/Apple users (account already exists), CREATE_ACCOUNT for email.
+  String? consentNextStep;
+
+  /// Leaves the consent flow for the step the backend chose. Falls back to
+  /// the Google flag only if the response did not include a next step.
+  void goToStepAfterConsent() {
+    final skipCreateAccount = consentNextStep != null
+        ? consentNextStep == AppConstants.profileInfo
+        : isUnder16FromGoogle;
+    if (skipCreateAccount) {
+      AppRouter.goRouter.goNamed(
+        AppRoutes.accountSetupScreen.name,
+        extra: AppConstants.profileInfo,
+      );
+    } else {
+      AppRouter.goRouter.goNamed(
+        AppRoutes.createAccountScreen.name,
+        extra: AppConstants.trueSt,
+      );
+    }
   }
 
   bool isResetPasswordLoading = false;

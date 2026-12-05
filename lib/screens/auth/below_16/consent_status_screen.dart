@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:redstreakapp/core/constants/app_assets.dart';
 import 'package:redstreakapp/core/constants/app_color.dart';
@@ -10,7 +9,6 @@ import 'package:redstreakapp/core/widgets/app_button.dart';
 import 'package:redstreakapp/core/widgets/app_layout.dart';
 import 'package:redstreakapp/core/widgets/app_text.dart';
 import 'package:redstreakapp/providers/auth/auth_provider.dart';
-import 'package:redstreakapp/core/routes/user_routes.dart';
 
 class ConsentStatusScreen extends StatefulWidget {
   const ConsentStatusScreen({super.key});
@@ -73,7 +71,7 @@ class _ConsentStatusScreenState extends State<ConsentStatusScreen> {
                     AppFilledButton(
                       onTap: () {
                         if (provider.isConsentRequestApproved) {
-                          context.pushNamed(AppRoutes.createAccountScreen.name);
+                          provider.goToStepAfterConsent();
                           return;
                         }
                       },
